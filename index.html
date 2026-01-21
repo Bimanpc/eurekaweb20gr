@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI PPT to PDF Converter</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #020617;
+      padding: 30px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 0 30px rgba(0,0,0,0.6);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input[type="file"] {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: #020617;
+      color: #e5e7eb;
+      border: 1px solid #334155;
+      border-radius: 6px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1d4ed8;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>PPT → PDF Converter</h1>
+
+    <input type="file" id="pptFile" accept=".ppt,.pptx" />
+
+    <label>
+      <input type="checkbox" id="useAI" style="margin-right:8px;">
+      Enhance slides using AI (LLM)
+    </label>
+
+    <button onclick="convert()">Convert to PDF</button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    async function convert() {
+      const fileInput = document.getElementById('pptFile');
+      const status = document.getElementById('status');
+      const useAI = document.getElementById('useAI').checked;
+
+      if (!fileInput.files.length) {
+        status.textContent = "❌ Please upload a PPT file.";
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      formData.append("use_ai", useAI);
+
+      status.textContent = "⏳ Converting...";
+
+      try {
+        const response = await fetch("/api/convert/ppt-to-pdf", {
+          method: "POST",
+          body: formData
+        });
+
+        if (!response.ok) throw new Error("Conversion failed");
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "converted.pdf";
+        a.click();
+
+        status.textContent = "✅ Conversion complete!";
+      } catch (err) {
+        status.textContent = "❌ Error during conversion.";
+      }
+    }
+  </script>
+</body>
+</html>
